@@ -44,3 +44,88 @@ class GameState:
         red = tuple(sorted(positions[5:]))
 
         return cls(player, black, red)
+
+    #Name: get_moves
+    #Param: self-current game state object
+    #Return: sorted list of legal moves (source, dest)
+    #Purpose: genterate drop or slide moves for current player
+    def get_moves(self):
+        if self.player == "B":
+            pieces = self.black
+        else:
+            pieces = self.red
+
+        occupied = set(self.black + self.red)
+
+        occupied.discard(0)
+        
+        if 0 in self.black or 0 in self.red:
+            return self.get_drop_moves(pieces, occupied)
+
+        return self.get_slide_moves(pieces, occupied)
+
+    #Name: get_drop_moves
+    #Param:self-curremt game state object, pieces-current players inventory, occupied-set of board positions
+    #Return: list of drop moves sorted by dest
+    #Purpose: find empty squares where a piece can be dropped
+    def get_drop_moves(self, pieces, occupied):
+        if 0 not in pieces:
+            return []
+
+        moves = []
+        for target in range(1,37):
+            if target not in occupied:
+                moves.append((0, target))
+
+        return moves
+
+    #Name:get_slide_moves
+    #Param: self-current game state obj, pieces-current players inventory, occupied-set of board positions 
+    #Return: list of slide moves sorted by source and dest
+    #Purpose: find empty squares for each placed piece
+    def get_slide_moves(self, pieces, occupied):
+        directions = (
+                (-1, -1), (-1, 0), (-1, 1),
+                (0, -1), (0, 1),
+                (1, -1), (1, 0), (1, 1)
+                )
+        moves = []
+
+        for source in pieces:
+            row, col = divmod(source - 1, 6)
+
+            for row_change, col_change in directions:
+                new_row = row + row_change
+                new_col = col + col_change
+
+                if not (0 <= new_row < 6 and 0 <= new_col < 6):
+                    continue
+
+                target = new_row * 6 + new_col + 1
+                if target in occupied:
+                    continue
+
+                moves.append((source, target))
+
+        return sorted(moves)
+
+    #Name: apply_move
+    #Param: self- current game state, move-legal move (source, dest)
+    #Return: new GameState after the move
+    #Purpose: apply a move from get_moves
+    def apply_move(self, move):
+        source, target = move
+
+        if self.player == "B":
+            pieces = list(self.black)
+        else:
+            pieces = list(self.red)
+
+        #replace a zero or pices current position
+        pieces[pieces.index(source)] = target
+        updated_pieces = tuple(sorted(pieces))
+
+        if self.player == "B":
+            return GameState("R", updated_pieces, self.red)
+        
+        return GameState("B", self.black, updated_pieces)
