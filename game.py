@@ -129,3 +129,65 @@ class GameState:
             return GameState("R", updated_pieces, self.red)
         
         return GameState("B", self.black, updated_pieces)
+
+    #Name: get_win_patterns
+    #Param: none
+    #Return: list of tuples containing the win positions
+    #Purpose: generate lines, squares, and diamonds within board
+    @staticmethod
+    def get_win_patterns():
+        shapes = (
+                #horizontal, vertical, and diagonal
+                ((0, 0), (0, 1), (0, 2), (0, 3)),
+                ((0, 0), (1, 0), (2, 0), (3, 0)),
+                ((0, 0), (1, 1), (2, 2), (3, 3)),
+                ((0, 0), (1, -1), (2, -2), (3, -3)),
+
+                #square
+                ((0, 0), (0, 1), (1, 0), (1, 1)),
+
+                #horizontal diamonds
+                ((0, 0), (0, 1), (1, 1), (1, 2)),
+                ((0, 1), (0, 2), (1, 0), (1, 1)),
+
+                #vertical diamonds
+                ((0, 0), (1, 0), (1, 1), (2, 1)),
+                ((0, 1), (1, 0), (1, 1), (2, 0))
+                )
+
+        patterns = []
+
+        for position in range(1, 37):
+            row, col = divmod(position - 1, 6)
+
+            for shape in shapes:
+                squares = [
+                        (row + row_change, col + col_change)
+                        for row_change, col_change in shape
+                        ]
+
+                if any(r < 0 or r >= 6 or c < 0 or c >= 6 for r, c in squares):
+                    continue
+
+                pattern = tuple(r * 6 + c + 1 for r, c in squares)
+                patterns.append(pattern)
+            
+        return patterns
+
+    #Name: get_winner
+    #Param: self-current game object
+    #Return: the winner B or R
+    #Purpose: check whether either player wins
+    def get_winner(self):
+        black = set(self.black)
+        red = set(self.red)
+
+        for pattern in self.get_win_patterns():
+            if black.issuperset(pattern):
+                return "B"
+
+            if red.issuperset(pattern):
+                return "R"
+
+        return None
+        
