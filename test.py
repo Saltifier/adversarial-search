@@ -9,9 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from game import GameState
-from evaluation import evaluate, can_complete
-from search import Search
+from main import GameState, evaluate, can_complete, Search
 
 
 #Name: test_empty_board
@@ -212,3 +210,23 @@ def test_agent_eof():
     assert result.returncode == 0
     assert result.stdout == ""
     assert result.stderr == ""
+
+
+#Name: test_diamond_win
+#Param: none
+#Return: none
+#Purpose: verify that four pieces surrounding an empty center form a win
+def test_diamond_win():
+    state = GameState.from_line("R 0 2 7 9 14 0 4 6 20 30")
+
+    assert state.get_winner() == "B"
+
+
+#Name: test_offset_pairs_not_win
+#Param: none
+#Return: none
+#Purpose: verify that offset pairs are not incorrectly treated as a diamond
+def test_offset_pairs_not_win():
+    state = GameState.from_line("R 0 2 3 9 10 0 1 6 18 24")
+
+    assert state.get_winner() is None
