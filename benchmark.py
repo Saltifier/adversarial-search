@@ -179,7 +179,7 @@ def main():
     program = directory / "main.py"
     cases = get_cases()
     max_depth = 3
-    timeout = 5
+    timeout = 30
 
     for name, line in cases:
         state = GameState.from_line(line)

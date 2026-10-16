@@ -1,7 +1,9 @@
-#Author: Jared Kelly
-#Prof: Dr.Schwesinger
-#Date: 10/13/2026
-#Purpose: Readme markdown file
+# Project 3: Adversarial Search
+
+Author: Jared Kelly
+Prof: Dr.Schwesinger
+Date: 10/13/2026
+Purpose: Readme markdown file
 
 # Files
 - main.py: game state, legal moves, winning patters, evaluations, search, command line interface
