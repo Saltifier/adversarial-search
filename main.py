@@ -206,17 +206,58 @@ def evaluate(state, player):
     if winner is not None:
         return -2
 
+    patterns = state.get_win_patterns()
+
+    #player about to move wins before opponent can respond
+    if has_immediate_win(state, patterns):
+        if state.player == player:
+            return 1.5
+        return -1.5
+
+
+
     if player == "B":
         opponent = "R"
     else:
         opponent = "B"
 
-    patterns = state.get_win_patterns()
+    
     score = score_player(state, player, patterns)
     score -= score_player(state, opponent, patterns)
 
     return score / (abs(score) + 1)
 
+#Name: has_immediate_win
+#Param: state-current game state, patterns-list of winning position patterns
+#Return: true if current player can complete a win in 1 move
+#Purpose: identify a immediate win
+def has_immediate_win(state, patterns):
+    if state.player == "B":
+        pieces = set(state.black)
+        opponents = set(state.red)
+    else:
+        pieces = set(state.red)
+        opponents = set(state.black)
+
+    pieces.discard(0)
+    opponents.discard(0)
+    drop_phase = 0 in state.black or 0 in state.red
+
+    for pattern in patterns:
+        pattern = set(pattern)
+
+        if pattern & opponents:
+            continue
+
+        if len(pattern & pieces) != 3:
+            continue
+
+        target = next(iter(pattern - pieces))
+
+        if can_complete(pieces, pattern, target, drop_phase):
+            return True
+
+    return False
 
 #Name: score_player
 #Param: state-game state being evaluated, player-player whose pieces are scored,
@@ -416,37 +457,34 @@ def main():
     if depth < 1:
         return 1
 
-    line = sys.stdin.readline()
-
-    #empty input means EOF
-    if not line:
-        return 0
-
-    try: 
-        state = GameState.from_line(line)
-    except ValueError:
-        return 1
-
     engine = Search(evaluate)
-    move = engine.choose_move(state, depth, algorithm)
+    
+    for line in sys.stdin:
+        if not line.strip():
+            continue
 
-    #no move format specified
-    if move is None:
-        return 1
+        try:
+            state = GameState.from_line(line)
+        except ValueError:
+            return 1
 
-    source, target = move
-    print(f"{source} {target}", flush = True)
+        move = engine.choose_move(state, depth, algorithm)
 
+        if move is None:
+            return 1
 
-#    print("algorithm,nodes_evaluated,max_depth,chosen_move_score")
-    print(
+        source, target = move
+        print(f"{source} {target}", flush=True)
+
+        print(
             f"{algorithm},{engine.nodes_evaluated},"
             f"{engine.max_depth},{engine.chosen_move_score}",
-            file = sys.stderr,
-            flush = True
-            )
+            file=sys.stderr,
+            flush=True
+        )
 
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
